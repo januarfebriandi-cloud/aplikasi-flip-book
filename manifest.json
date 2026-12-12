@@ -1,0 +1,33 @@
+{
+  "name": "Rak Baca — Studio Flip Book Premium",
+  "short_name": "Rak Baca",
+  "description": "Aplikasi baca PDF bergaya flip book 3D yang premium: unggah PDF per bab, balik halaman realistis, coret dengan pena/stylus, stabilo, catatan tempel, penanda halaman, dan riwayat baca offline.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0c2327",
+  "theme_color": "#0c2327",
+  "lang": "id",
+  "categories": ["books", "education", "productivity"],
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
