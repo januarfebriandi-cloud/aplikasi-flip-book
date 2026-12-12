@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rak-baca-v2.1.0';
+const CACHE_NAME = 'rak-baca-v2.2.0';
 const PRECACHE_URLS = [
   '/',
   '/index.html',
@@ -40,6 +40,26 @@ self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+
+  const isDocOrData = event.request.mode === 'navigate'
+    || url.pathname === '/'
+    || url.pathname.endsWith('.html')
+    || url.pathname.endsWith('book-data.js')
+    || url.pathname.endsWith('manifest.json');
+
+  if (isDocOrData) {
+    // Network-first so app & book updates appear immediately, fallback to cache offline
+    event.respondWith(
+      fetch(event.request).then(res => {
+        if (res && res.status === 200 && res.type === 'basic') {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
+        }
+        return res;
+      }).catch(() => caches.match(event.request).then(c => c || caches.match('/index.html')))
+    );
+    return;
+  }
 
   event.respondWith(
     caches.match(event.request).then(cached => {

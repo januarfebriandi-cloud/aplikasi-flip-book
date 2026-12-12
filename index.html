@@ -748,7 +748,7 @@ kbd{background:var(--desk);border:1px solid var(--line);border-bottom-width:2px;
 <div id="measure" aria-hidden="true"></div>
 
 <script src="pdf.min.js"></script>
-<script src="book-data.js"></script>
+<script src="book-data.js?v=2"></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -764,7 +764,11 @@ const LS={
   set(k,v){try{localStorage.setItem('rakbaca.'+k,JSON.stringify(v))}catch{}}
 };
 if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='pdf.worker.min.js';
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});
+  let swRel=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!swRel){swRel=true;location.reload()}});
+}
 
 const PEN=['#1b1b1f','#1f5fd1','#d83a34','#1e8a4c','#7c3aed','#b45309'];
 const HL=['#ffd84d','#9be77a','#ff8fb8','#7cc7ff','#c4b5fd'];
@@ -997,6 +1001,14 @@ async function init(){
       await addDemoBook(false);
     }
   }catch(e){
+    if(window.__BOOK&&Array.isArray(window.__BOOK.chapters)&&!S.chapters.length){
+      S.book=window.__BOOK.title||S.book;$('#bookTitle').value=S.book;
+      S.chapters=window.__BOOK.chapters.map((bc,i)=>({
+        id:bc.id,title:bc.title,order:bc.order??i,pages:bc.pages||0,ar:bc.ar||0.6556,
+        kind:bc.kind||'text',content:bc.content,cover:bc.cover,
+        thumb:(bc.cover&&window.__BLOB?.[bc.cover])||undefined,bookmarks:[]
+      }));
+    }
     S.ready=true;
     toast('IndexedDB tidak tersedia; berjalan dalam mode sesi sementara.');
   }
