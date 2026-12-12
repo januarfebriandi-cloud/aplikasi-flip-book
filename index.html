@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Rak Baca — Studio Flip Book Premium</title>
-<meta name="description" content="Aplikasi baca buku & PDF bergaya flip book 3D yang premium: unggah PDF per bab, balik halaman realistis, coret dengan pena/stylus, stabilo, catatan tempel, penanda halaman, dan riwayat baca offline.">
+<title>Rak Baca — Quranic Law of Attraction</title>
+<meta name="description" content="Rak Baca — Quranic Law of Attraction: E-Book & pembaca PDF bergaya flip book 3D premium dengan pena/stylus, stabilo, catatan tempel, penanda halaman, dan penyimpanan offline.">
 <meta name="theme-color" content="#0c2327">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta property="og:title" content="Rak Baca — Studio Flip Book Premium">
-<meta property="og:description" content="Pembaca PDF & buku digital bergaya 3D Flip Book dengan anotasi stylus, stabilo, catatan tempel, dan penyimpanan offline permanen.">
+<meta property="og:title" content="Rak Baca — Quranic Law of Attraction">
+<meta property="og:description" content="Baca Quranic Law of Attraction dalam tampilan Flip Book 3D premium dengan anotasi stylus, stabilo, catatan tempel, dan penyimpanan offline.">
 <meta property="og:type" content="website">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -520,7 +520,7 @@ kbd{background:var(--desk);border:1px solid var(--line);border-bottom-width:2px;
     <div class="hero">
       <div>
         <div class="title-wrap">
-          <input id="bookTitle" value="Perpustakaan Saya" aria-label="Judul rak buku" maxlength="90">
+          <input id="bookTitle" value="Quranic Law of Attraction" aria-label="Judul rak buku" maxlength="90">
         </div>
         <p class="sub">Unggah PDF per bab, balik halaman dengan animasi 3D dan suara kertas realistis, lalu coret dengan pena/stylus, beri stabilo, penanda halaman, dan catatan tempel. Semua tersimpan permanen di perangkat Anda.</p>
 
@@ -748,6 +748,7 @@ kbd{background:var(--desk);border:1px solid var(--line);border-bottom-width:2px;
 <div id="measure" aria-hidden="true"></div>
 
 <script src="pdf.min.js"></script>
+<script src="book-data.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -813,7 +814,7 @@ const dbAll=store=>new Promise((res,rej)=>{
 /* ---------- State ---------- */
 const S={
   ready:false,chapters:[],prog:{},days:{},sessions:[],
-  book:'Perpustakaan Saya',goalMin:15,
+  book:(window.__BOOK&&window.__BOOK.title)||'Quranic Law of Attraction',goalMin:15,
   theme:LS.get('theme','dark'),paper:LS.get('paper','cream'),
   sound:LS.get('sound',true),spreadPref:LS.get('spread','auto')
 };
@@ -950,12 +951,46 @@ async function init(){
       dbAll('meta'),dbAll('chapters'),dbAll('progress'),dbAll('days'),dbAll('sessions')
     ]);
     const mMap=Object.fromEntries(meta);
-    if(mMap.book){S.book=mMap.book;$('#bookTitle').value=S.book}
+    if(mMap.book&&mMap.book!=='Perpustakaan Saya'){S.book=mMap.book;$('#bookTitle').value=S.book}
+    else if(window.__BOOK?.title){S.book=window.__BOOK.title;$('#bookTitle').value=S.book;await dbPut('meta','book',S.book)}
     if(mMap.goalMin)S.goalMin=mMap.goalMin;
     S.chapters=chs.map(([,v])=>v).sort((a,b)=>(a.order||0)-(b.order||0));
     for(const [k,v] of progs)S.prog[k]=v;
     for(const [k,v] of days)S.days[k]=v;
     S.sessions=sess.map(([,v])=>v).sort((a,b)=>(b.start||0)-(a.start||0)).slice(0,120);
+    // Sync bundled book chapters (Quranic Law of Attraction)
+    if(window.__BOOK&&Array.isArray(window.__BOOK.chapters)){
+      const demoIdx=S.chapters.findIndex(c=>c.id==='demo_rakbaca');
+      if(demoIdx>=0){
+        S.chapters.splice(demoIdx,1);
+        await dbDel('chapters','demo_rakbaca');
+        await dbDel('blobs','demo_rakbaca');
+      }
+      for(const bc of window.__BOOK.chapters){
+        const coverData=(bc.cover&&window.__BLOB&&window.__BLOB[bc.cover])||undefined;
+        const existing=S.chapters.find(c=>c.id===bc.id);
+        const docData=window.__JSON&&bc.content?window.__JSON[bc.content]:null;
+        if(!existing){
+          const ch={
+            id:bc.id,title:bc.title,order:bc.order??S.chapters.length,
+            pages:bc.pages||(docData?.pages?.length||0),ar:bc.ar||0.6556,
+            kind:bc.kind||'text',content:bc.content,cover:bc.cover,
+            thumb:coverData,bookmarks:[]
+          };
+          if(docData)await dbPut('blobs',ch.id,docData);
+          await dbPut('chapters',ch.id,ch);
+          S.chapters.push(ch);
+        }else{
+          let changed=false;
+          if(coverData&&!existing.thumb){existing.thumb=coverData;changed=true}
+          if(bc.cover&&!existing.cover){existing.cover=bc.cover;changed=true}
+          if(bc.content&&!existing.content){existing.content=bc.content;changed=true}
+          if(changed)await dbPut('chapters',existing.id,existing);
+          if(docData&&!(await dbGet('blobs',existing.id)))await dbPut('blobs',existing.id,docData);
+        }
+      }
+      S.chapters.sort((a,b)=>(a.order||0)-(b.order||0));
+    }
     S.ready=true;
     if(!S.chapters.length&&!LS.get('seededDemo',false)){
       LS.set('seededDemo',true);
@@ -1006,7 +1041,7 @@ function renderLib(){
     rb.textContent=last.o?`Lanjutkan: ${last.c.title.slice(0,28)}${last.c.title.length>28?'…':''} · hal ${S.prog[last.c.id]?.last||1}`:'Mulai membaca';
     rb.dataset.id=last.c.id;
   }
-  $('#demoBtn').hidden=cs.some(c=>c.id==='demo_rakbaca');
+  $('#demoBtn').hidden=!!window.__BOOK||cs.some(c=>c.id==='demo_rakbaca');
   $('#libSearchWrap').hidden=cs.length<3;
 
   const box=$('#chs');
@@ -1026,7 +1061,7 @@ function renderLib(){
         return `<article class="ch" data-id="${esc(c.id)}">
           <div class="no">${cover}</div>
           <div>
-            <h3>${esc(c.title)}${c.kind==='text'?'<span class="tag">Demo Teks</span>':''}</h3>
+            <h3>${esc(c.title)}${c.kind==='text'?`<span class="tag">${c.id==='demo_rakbaca'?'Demo Teks':'E-Book'}</span>`:''}</h3>
             <div class="meta">
               <span>${c.pages} hal</span>
               <span>· ${st.pct}% terbaca</span>
@@ -1194,7 +1229,7 @@ async function openCh(id,page){
   try{
     if(c.kind==='text'){
       let doc=pdfCache.get(id);
-      if(!doc){doc=await dbGet('blobs',id);if(!doc&&id==='demo_rakbaca')doc=makeDemoDoc();if(!doc)throw{message:'Isi bab tidak ditemukan'};pdfCache.set(id,doc)}
+      if(!doc){doc=await dbGet('blobs',id);if(!doc&&c.content&&window.__JSON?.[c.content])doc=window.__JSON[c.content];if(!doc&&id==='demo_rakbaca')doc=makeDemoDoc();if(!doc)throw{message:'Isi bab tidak ditemukan'};pdfCache.set(id,doc)}
       await fontsReady();
       if(R.ch!==c)return;
       R.doc=doc;R.n=doc.pages.length;R.text=doc.pages.map(pageText);
@@ -1307,6 +1342,13 @@ function buildTP(p){
   const pg=R.doc.pages[p-1];const tp=document.createElement('div');tp.className='tp';let h='';
   if(pg.k==='cover'){
     tp.classList.add('cov');
+    const coverSrc=(R.ch?.cover&&window.__BLOB?.[R.ch.cover])||R.ch?.thumb;
+    if(coverSrc){
+      const img=document.createElement('img');
+      img.alt='Sampul';img.src=coverSrc;
+      tp.append(img);
+      return tp;
+    }
     tp.innerHTML=`<div class="cov-art">
       <div class="cov-kicker">${safe(pg.kicker||'Rak Baca')}</div>
       <div><div class="cov-title">${safe(pg.title||'Buku')}</div><div class="cov-sub">${safe(pg.sub||'')}</div></div>
