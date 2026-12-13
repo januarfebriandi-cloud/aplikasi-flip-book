@@ -330,6 +330,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.85;str
 @font-face{font-family:BkSans;src:url(fonts/open-sans-latin-700-normal.woff2) format('woff2');font-weight:700;font-style:normal}
 @font-face{font-family:BkSans;src:url(fonts/open-sans-latin-700-italic.woff2) format('woff2');font-weight:700;font-style:italic}
 @font-face{font-family:BkScript;src:url(fonts/great-vibes-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:BkArab;src:url(fonts/bk-arab.woff2) format('woff2')}
 @font-face{font-family:BkSerif;src:url(fonts/eb-garamond-latin-400-normal.woff2) format('woff2');font-style:normal}
 @font-face{font-family:BkSerif;src:url(fonts/eb-garamond-latin-400-italic.woff2) format('woff2');font-style:italic}
 .tp{position:absolute;left:0;top:0;width:560px;height:854px;transform-origin:0 0;padding:66px 52px 58px;color:#1f1f21;background:#fffdf8;overflow:hidden;font-family:BkSans,sans-serif;text-align:justify}
@@ -356,10 +357,31 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.85;str
 .tp .ep .by{margin-top:1.4em;line-height:1.8;font-weight:600;color:#4a5e61}
 .tp h5{font:700 1em/1.4 BkSans,sans-serif;margin:1.15em 0 .55em;display:flex;gap:.45em;text-align:start;align-items:baseline;color:#0c2327}
 .tp h5::before{content:"»";font-size:1.5em;line-height:.6;font-weight:700;color:#c2830e}
-.tp h5+p{text-indent:0}
+.tp h5+p,.tp h6+p{text-indent:0}
+.tp h5.pl{margin-top:1.3em}.tp h5.pl::before{display:none}.tp .in>h5.pl:first-child{margin-top:0}
+.tp h6{font:400 1.75em/1.2 BkScript,cursive;font-weight:700;margin:1em 0 .3em;display:flex;align-items:center;gap:.4em;color:#0c2327}
+.tp h6 span{font:700 .42em/1 BkSans,sans-serif;width:1.9em;height:1.9em;border-radius:50%;background:#0c2327;color:#fff;display:grid;place-items:center;flex:none;box-shadow:0 0 0 .18em #fffdf8,0 0 0 .3em #0c2327}
 .tp .note.multi{text-align:justify;padding:.8em 1.3em}.tp .note.multi p{text-indent:1.4em}
 .tp ul.chk{list-style:none;margin:.9em 0;padding:0}.tp ul.chk li{position:relative;padding-left:2.1em;margin:.3em 0;text-align:start}
 .tp ul.chk li::before{content:"";position:absolute;left:.1em;top:.35em;width:.88em;height:.88em;border:1.3px solid #0c2327;border-radius:2px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 5.2l2 2 4-4.6' fill='none' stroke='%230c2327' stroke-width='1.5'/%3E%3C/svg%3E") center/80% no-repeat}
+.tp ul.chk li.nc::before{display:none}
+.tp ul.chk.ebox li::before{background:none}
+.tp .scr{font:italic 1.05em/1.7 BkSerif,Georgia,serif;text-indent:0;margin:.4em 0 .6em 1.4em;color:#222}
+.tp .ht{text-align:center;margin:0 0 1em;line-height:1.1}.tp .ht span{font:500 1.25em BkSans,sans-serif;letter-spacing:.14em;color:#0c2327}.tp .ht em{font:400 2.3em BkScript,cursive;font-style:normal;color:#0c2327}
+.tp .ar{font:1.45em/1.9 BkArab,'Amiri',serif;text-align:right;text-indent:0;margin:.5em 0 .3em;color:#111}
+.tp .trl{font-style:italic;text-indent:0;text-align:start;margin:.3em 0}
+.tp h3.hk{font:700 1.08em/1.3 BkSerif,Georgia,serif;margin:1em 0 .4em;text-align:start;color:#0c2327}
+.tp h3.hc{font:700 1.12em/1.3 BkSerif,Georgia,serif;display:flex;align-items:center;gap:.55em;margin:1.1em 0 .45em;text-align:start;color:#0c2327}.tp .in>h3.hc:first-child{margin-top:0}
+.tp h3.hc span{width:1.9em;height:1.6em;flex:none;display:grid;place-items:center;background:#0c2327;color:#fff;font:italic 700 .8em BkSerif,serif;border-radius:48% 52% 45% 55%/55% 45% 55% 45%;box-shadow:.25em -.15em 0 -.05em #0c2327,-.25em .12em 0 -.07em #0c2327}
+.tp .ckh{text-indent:0;margin:.8em 0 .3em;font-size:.95em}
+.tp table.ck{width:100%;border-collapse:collapse;font-size:.88em;line-height:1.35}.tp .ck th{background:#e5e0d4;font-weight:600;border:1px solid #222;padding:.15em .4em;text-align:center}.tp .ck th:first-child,.tp .ck td:first-child{text-align:start;width:52%;padding:.15em .5em}.tp .ck td{border:1px solid #222;height:1.6em}
+.tp .rt{text-align:right;text-indent:0;padding-right:1.5em}
+.tp h3.hs{font:700 1.3em/1.25 BkSerif,Georgia,serif;text-align:center;margin:1.1em 0 .6em;color:#0c2327}.tp .in>h3.hs:first-child{margin-top:0}
+.tp .np{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:.6em;margin:.7em 0;text-align:start}.tp .np>span{width:1.9em;height:1.9em;border-radius:50%;background:#0c2327;color:#fff;display:grid;place-items:center;font-weight:700;font-size:.9em;box-shadow:0 0 0 .18em #fffdf8,0 0 0 .3em #0c2327;margin-top:.15em}
+.tp ol.ol{list-style:none;margin:.5em 0;padding:0}.tp ol.ol li{display:grid;grid-template-columns:1.9em minmax(0,1fr);text-align:start;margin:.12em 0}.tp ol.ol li b{font-weight:400}
+.tp table.jt{width:100%;border-collapse:collapse;margin:.4em 0 1.4em;font-family:BkSerif,Georgia,serif}.tp .jt th{background:#e5e0d4;border:1px solid #222;padding:.35em .3em;font-size:1.05em;line-height:1.3}.tp .jt th::first-line{font-weight:700}.tp .jt td{border:1px solid #222;height:5.2em}
+.tp.fill .in{height:100%;display:flex;flex-direction:column}.tp h3.lt{font:700 1.15em BkSerif,Georgia,serif;letter-spacing:.12em;text-align:center;margin:0 0 .8em;color:#0c2327}
+.tp .dots{flex:1;background:radial-gradient(circle,#555 .9px,transparent 1.3px) 0 .3em/14px 2.2em repeat}
 .tp.mid .in{height:100%;display:flex;flex-direction:column;justify-content:center}
 .tp .op.few div{padding-left:0!important;text-align:center}
 .tp.cov{padding:0;background:linear-gradient(155deg,#0c2327,#173f46 55%,#091b1e);color:#fffdf8;display:flex;flex-direction:column;justify-content:space-between}
@@ -748,7 +770,7 @@ kbd{background:var(--desk);border:1px solid var(--line);border-bottom-width:2px;
 <div id="measure" aria-hidden="true"></div>
 
 <script src="pdf.min.js"></script>
-<script src="book-data.js?v=2"></script>
+<script src="book-data.js?v=3"></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -986,11 +1008,14 @@ async function init(){
           S.chapters.push(ch);
         }else{
           let changed=false;
+          const newPages=bc.pages||(docData?.pages?.length||existing.pages);
+          if(newPages&&existing.pages!==newPages){existing.pages=newPages;changed=true}
+          if(bc.title&&existing.title!==bc.title){existing.title=bc.title;changed=true}
           if(coverData&&!existing.thumb){existing.thumb=coverData;changed=true}
           if(bc.cover&&!existing.cover){existing.cover=bc.cover;changed=true}
           if(bc.content&&!existing.content){existing.content=bc.content;changed=true}
           if(changed)await dbPut('chapters',existing.id,existing);
-          if(docData&&!(await dbGet('blobs',existing.id)))await dbPut('blobs',existing.id,docData);
+          if(docData)await dbPut('blobs',existing.id,docData);
         }
       }
       S.chapters.sort((a,b)=>(a.order||0)-(b.order||0));
@@ -1333,7 +1358,7 @@ let fontsP=null;
 function fontsReady(){
   if(!fontsP){
     fontsP=Promise.race([
-      Promise.all(['400 14px BkSans','italic 400 14px BkSans','700 14px BkSans','italic 700 14px BkSans','600 14px BkSans','40px BkScript','15px BkSerif','italic 15px BkSerif'].map(f=>document.fonts.load(f).catch(()=>{}))),
+      Promise.all(['400 14px BkSans','italic 400 14px BkSans','700 14px BkSans','italic 700 14px BkSans','600 14px BkSans','40px BkScript','22px BkArab','15px BkSerif','italic 15px BkSerif'].map(f=>document.fonts.load(f).catch(()=>{}))),
       sleep(4000)
     ]);
   }
@@ -1343,7 +1368,7 @@ const ORN='<svg class="orn" viewBox="0 0 240 16" fill="none" stroke="#0c2327" st
 const safe=h=>esc(String(h??'').replace(/<(\/?)(i|u|b|br)>/g,'\u0001$1$2\u0002')).replace(/\u0001(\/?)(i|u|b|br)\u0002/g,'<$1$2>');
 function pageText(pg){
   const parts=[];const add=h=>parts.push(String(h||'').replace(/<[^>]+>/g,''));
-  if(pg.k==='text')for(const b of pg.b){if(b.l)b.l.forEach(add);if(b.i)b.i.forEach(add);add(b.h);add(b.cite)}
+  if(pg.k==='text')for(const b of pg.b){if(b.l)b.l.forEach(add);if(b.i)b.i.forEach(x=>add(typeof x==='string'?x:x?.h));add(b.h);add(b.a);add(b.s);add(b.cite)}
   else if(pg.k==='toc'){add(pg.t);pg.i.forEach(x=>add(x[1]))}
   else if(pg.k==='opener')add(pg.l.join(' '));
   else if(pg.k==='epigraph'){add(pg.h);add(pg.by)}
@@ -1379,7 +1404,24 @@ function buildTP(p){
       if(b.t==='box')return '<div class="box">'+safe(b.h)+(b.cite?'<cite>'+safe(b.cite)+'</cite>':'')+'</div>';
       if(b.t==='note'){const ps=String(b.h).split('|');return '<div class="note'+(ps.length>1?' multi':'')+'">'+ps.map(x=>ps.length>1?'<p>'+safe(x)+'</p>':safe(x)).join('')+'</div>'}
       if(b.t==='sh')return '<h5>'+safe(b.h)+'</h5>';
-      if(b.t==='ul')return '<ul class="chk">'+b.i.map(x=>'<li>'+safe(x)+'</li>').join('')+'</ul>';
+      if(b.t==='scr')return '<p class="scr">'+safe(b.h)+'</p>';
+      if(b.t==='ht')return '<div class="ht"><span>'+safe(b.a)+'</span> <em>'+safe(b.s)+'</em></div>';
+      if(b.t==='sp')return '<div style="height:1.4em"></div>';
+      if(b.t==='right')return '<p class="rt">'+safe(b.h)+'</p>';
+      if(b.t==='hs')return '<h3 class="hs">'+safe(b.h)+'</h3>';
+      if(b.t==='np')return '<div class="np"><span>'+safe(b.n)+'</span><div>'+safe(b.h)+'</div></div>';
+      if(b.t==='ol')return '<ol class="ol">'+b.i.map(x=>'<li><b>'+(x.c?'':safe(x.m)+'.')+'</b><span>'+safe(x.h)+'</span></li>').join('')+'</ol>';
+      if(b.t==='table')return '<table class="jt"><tr>'+b.hd.map(h=>'<th>'+h.map(safe).join('<br>')+'</th>').join('')+'</tr>'+Array.from({length:b.n},()=>'<tr>'+b.hd.map(()=>'<td></td>').join('')+'</tr>').join('')+'</table>';
+      if(b.t==='lined'){tp.classList.add('fill');return '<h3 class="lt">'+safe(b.h)+'</h3><div class="dots"></div>'}
+      if(b.t==='ar')return '<p class="ar" dir="rtl" lang="ar">'+safe(b.h)+'</p>';
+      if(b.t==='tr')return '<p class="trl">'+safe(b.h)+'</p>';
+      if(b.t==='hk')return '<h3 class="hk">'+safe(b.h)+'</h3>';
+      if(b.t==='hc')return '<h3 class="hc"><span>'+safe(b.n)+'</span>'+safe(b.h)+'</h3>';
+      if(b.t==='chk'){const rows=b.r||['Salat Tahajud','Zikir','Salawat','Membaca Skrip Doa','Tilawah/Membaca Al-Qur’an'],d=['S','S','R','K','J','S','M'];
+        return '<p class="ckh"><b>'+safe(b.h)+':</b> ____________________</p><table class="ck"><tr><th>Amalan</th>'+d.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rows.map(r=>'<tr><td>'+safe(r)+'</td>'+d.map(()=>'<td></td>').join('')+'</tr>').join('')+'</table>'}
+      if(b.t==='bh')return '<h5 class="pl">'+safe(b.h)+'</h5>';
+      if(b.t==='step')return '<h6><span>'+safe(b.n)+'</span>'+safe(b.h)+'</h6>';
+      if(b.t==='ul')return '<ul class="chk'+(b.e?' ebox':'')+'">'+b.i.map(x=>String(x).startsWith('~ ')?'<li class="nc">'+safe(String(x).slice(2))+'</li>':'<li>'+safe(x)+'</li>').join('')+'</ul>';
       if(b.t==='orn')return ORN;
       if(b.t==='verse')return b.l.map(x=>'<p class="verse">'+safe(x)+'</p>').join('');
       if(b.t==='sign')return '<p class="sign">'+safe(b.h)+'</p>';

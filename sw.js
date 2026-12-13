@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rak-baca-v2.2.0';
+const CACHE_NAME = 'rak-baca-v2.3.0';
 const PRECACHE_URLS = [
   '/',
   '/index.html',
@@ -10,6 +10,7 @@ const PRECACHE_URLS = [
   '/icon-192.png',
   '/icon-512.png',
   '/apple-touch-icon.png',
+  '/fonts/bk-arab.woff2',
   '/fonts/eb-garamond-latin-400-italic.woff2',
   '/fonts/eb-garamond-latin-400-normal.woff2',
   '/fonts/great-vibes-latin-400-normal.woff2',
