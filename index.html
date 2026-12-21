@@ -297,6 +297,18 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.85;str
 .pg .pn{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:11px;color:#9f9784;z-index:2;pointer-events:none}
 .slot:has(.void){visibility:hidden}
 .endp{position:absolute;inset:0;display:grid;place-items:center;color:#9f9784;font:500 15px Literata,serif;background:#f5f0e5;text-align:center;padding:20px}
+.endp-card{
+  display:flex;flex-direction:column;align-items:center;gap:10px;max-width:290px;
+  font-family:Manrope,sans-serif;font-style:normal;color:#1c2b2e;
+}
+.endp-card small{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#8a6213}
+.endp-card h4{font:650 20px/1.25 Literata,serif;margin:0;color:#0c2327}
+.endp-card p{margin:0 0 6px;font-size:13px;color:#556568;line-height:1.45}
+.endp-card .btn{min-height:40px;padding:0 16px;font-size:13.5px;pointer-events:auto}
+.endp-card .ghost{min-height:36px;padding:0 14px;font-size:13px;border-color:#b8b09f;color:#2b3a3d;pointer-events:auto}
+#reader[data-paper=night] .endp-card h4{color:#e2ecee}
+#reader[data-paper=night] .endp-card p{color:#8fa2a5}
+#reader[data-paper=night] .endp-card .ghost{border-color:#324447;color:#c2d4d6}
 .notes{position:absolute;inset:0;z-index:4;pointer-events:none}
 .pin{
   position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;min-height:0;padding:0;
@@ -364,6 +376,12 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.85;str
 .pop .swatch{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.22);flex:none}
 .pop .prow-btn{width:100%;display:flex;align-items:center;justify-content:space-between;padding:0 10px;min-height:38px;font-size:13.5px;border-radius:10px;margin-top:4px}
 .pop .prow-btn:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.pop .fs-row{display:flex;align-items:center;gap:6px;margin-bottom:12px}
+.pop .fs-row button{flex:1;min-height:36px;border:1px solid var(--line);font-size:13.5px;font-weight:700}
+.pop .fs-row button:hover{border-color:var(--acc)}
+.sscope{display:flex;gap:6px;margin:0 0 10px}
+.sscope button{flex:1;min-height:32px;font-size:12.5px;border:1px solid var(--line);border-radius:9px}
+.sscope button.on{background:var(--band);color:var(--acc-hi);border-color:var(--band)}
 
 /* Bundled Typography Engine */
 @font-face{font-family:BkSans;src:url(fonts/open-sans-latin-400-normal.woff2) format('woff2');font-weight:400;font-style:normal}
@@ -388,7 +406,8 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.85;str
 .tp .verse{font-family:BkSerif,Georgia,serif;text-align:center;font-size:1.12em;line-height:1.72;margin:.4em 1.2em .7em;text-indent:0}
 .tp .sign{margin-top:2.2em;padding-left:1.7em;font-style:italic}
 .tp.toc h3{font:700 2.1em/1 BkSans,sans-serif;text-align:center;margin:0 0 1em;letter-spacing:.01em;color:#0c2327}
-.tp .ti{display:grid;grid-template-columns:2.6em minmax(0,1fr);gap:0 .7em;text-align:start;font-size:.92em;line-height:1.65}
+.tp .ti{display:grid;grid-template-columns:2.6em minmax(0,1fr);gap:0 .7em;text-align:start;font-size:.92em;line-height:1.65;cursor:pointer;border-radius:5px;padding:1px 5px;transition:background .14s}
+.tp .ti:hover{background:rgba(240,169,43,.22)}
 .tp .ti.l1{font-weight:700;text-transform:uppercase;margin-top:.9em;font-size:.85em;color:#0c2327}
 .tp .ti b{font-weight:inherit;text-align:end;text-transform:none;color:#8a6213}
 .tp.dark{background:linear-gradient(180deg,#0c2327 0%,#1a444b 28%,#d8d3c6 56%,#fffdf8 72%)}
@@ -641,6 +660,7 @@ kbd{background:var(--desk);border:1px solid var(--line);border-bottom-width:2px;
         <h2>Koleksi Buku</h2>
         <span class="mut" style="font-size:13.5px">Pilih buku untuk melihat daftar bab atau langsung lanjutkan membaca</span>
       </div>
+      <button class="ghost" id="newBookBtn"><svg class="i" style="width:16px;height:16px;vertical-align:-3px;margin-right:6px" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Tambah Buku Baru</button>
     </div>
     <div id="booksGrid" class="books-grid"><div class="empty">Memuat koleksi buku…</div></div>
   </section>
@@ -707,6 +727,12 @@ kbd{background:var(--desk);border:1px solid var(--line);border-bottom-width:2px;
       <button data-paper="white"><span class="swatch" style="background:#ffffff"></span>Putih</button>
       <button data-paper="sepia"><span class="swatch" style="background:#f5ebd6"></span>Sepia</button>
       <button data-paper="night"><span class="swatch" style="background:#1c2426"></span>Malam</button>
+    </div>
+    <h4>Ukuran Teks E-Book</h4>
+    <div class="fs-row">
+      <button id="fsDown" aria-label="Perkecil teks">A−</button>
+      <button id="fsReset" title="Reset ukuran teks">100%</button>
+      <button id="fsUp" aria-label="Perbesar teks">A+</button>
     </div>
     <h4>Opsi Pembaca</h4>
     <button class="prow-btn" id="soundToggle"><span>Suara balik kertas</span><b id="soundLbl">Aktif</b></button>
@@ -826,6 +852,22 @@ kbd{background:var(--desk);border:1px solid var(--line);border-bottom-width:2px;
   </div>
 </div>
 
+<div class="modal" id="newBookM" hidden>
+  <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="newBookH">
+    <h3><span id="newBookH">Tambah Buku Baru</span><button id="newBookClose" aria-label="Tutup"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></h3>
+    <p class="mut" style="margin:0 0 10px;font-size:13.5px">Buat wadah buku baru di rak Anda, lalu unggah bab-bab PDF di dalamnya.</p>
+    <div style="display:grid;gap:10px">
+      <input class="search" id="nbTitle" placeholder="Judul buku (mis. Filosofi Teras)" maxlength="90" style="margin:0">
+      <input class="search" id="nbAuthor" placeholder="Penulis (opsional)" maxlength="80" style="margin:0">
+      <input class="search" id="nbSub" placeholder="Deskripsi singkat (opsional)" maxlength="140" style="margin:0">
+    </div>
+    <div class="mrow" style="justify-content:flex-end">
+      <button class="ghost" id="nbCancel">Batal</button>
+      <button class="btn" id="nbSave">Buat Buku</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast" role="status"></div>
 <div id="measure" aria-hidden="true"></div>
 
@@ -899,10 +941,11 @@ const dbAll=store=>new Promise((res,rej)=>{
 
 /* ---------- State ---------- */
 const S={
-  ready:false,books:[],activeBookId:null,chapters:[],prog:{},days:{},sessions:[],
+  ready:false,books:[],customBooks:[],activeBookId:null,chapters:[],prog:{},days:{},sessions:[],
   book:'Rak Baca',goalMin:15,
   theme:LS.get('theme','dark'),paper:LS.get('paper','cream'),
-  sound:LS.get('sound',true),spreadPref:LS.get('spread','auto')
+  sound:LS.get('sound',true),spreadPref:LS.get('spread','auto'),
+  fontScale:LS.get('fontScale',1)
 };
 const R={
   ch:null,pdf:null,doc:null,text:[],n:0,cur:1,mode:'double',pw:300,ph:420,ar:.7,zoom:1,
@@ -930,6 +973,19 @@ function applyPaper(){
   LS.set('paper',S.paper);
 }
 $$('#toneBtns button').forEach(b=>b.onclick=()=>{S.paper=b.dataset.paper;applyPaper()});
+function updateFontUI(){const el=$('#fsReset');if(el)el.textContent=Math.round((S.fontScale||1)*100)+'%'}
+function setFontScale(v){
+  S.fontScale=Math.round(clamp(v,0.85,1.25)*20)/20;
+  LS.set('fontScale',S.fontScale);updateFontUI();
+  if(R.doc){
+    R.cache.forEach(e=>{e.querySelector('.tp')?.remove();e._key=null});
+    showSpread();
+  }
+}
+$('#fsDown').onclick=()=>setFontScale((S.fontScale||1)-0.05);
+$('#fsUp').onclick=()=>setFontScale((S.fontScale||1)+0.05);
+$('#fsReset').onclick=()=>setFontScale(1);
+
 function updateSoundUI(){$('#soundLbl').textContent=S.sound?'Aktif':'Senyap'}
 $('#soundToggle').onclick=()=>{S.sound=!S.sound;LS.set('sound',S.sound);updateSoundUI();if(S.sound)playFlipSound()};
 
@@ -1041,7 +1097,7 @@ function chaptersForBook(bookId){
   return S.chapters.filter(c=>(c.bookId||'b-qloa')===bookId).sort((a,b)=>(a.order||0)-(b.order||0));
 }
 async function init(){
-  applyTheme();applyPaper();updateSoundUI();
+  applyTheme();applyPaper();updateSoundUI();updateFontUI();
   const bks=bundledBooks();
   S.books=bks.map(b=>({id:b.id,title:b.title,author:b.author||'',subtitle:b.subtitle||'',cover:b.cover||'',status:b.status||''}));
   try{
@@ -1050,6 +1106,10 @@ async function init(){
       dbAll('meta'),dbAll('chapters'),dbAll('progress'),dbAll('days'),dbAll('sessions')
     ]);
     const mMap=Object.fromEntries(meta);
+    if(Array.isArray(mMap.customBooks)){
+      S.customBooks=mMap.customBooks;
+      for(const cb of S.customBooks){if(!S.books.some(b=>b.id===cb.id))S.books.push(cb)}
+    }
     if(mMap.book&&mMap.book!=='Perpustakaan Saya'&&mMap.book!=='Quranic Law of Attraction'){S.book=mMap.book;$('#bookTitle').value=S.book}
     else{S.book='Rak Baca';$('#bookTitle').value=S.book}
     if(mMap.goalMin)S.goalMin=mMap.goalMin;
@@ -1299,6 +1359,30 @@ $('#booksGrid').addEventListener('click',e=>{
   if(card)selectBook(card.dataset.bk);
 });
 
+/* ---------- New Custom Book Modal ---------- */
+$('#newBookBtn').onclick=()=>{
+  $('#nbTitle').value='';$('#nbAuthor').value='';$('#nbSub').value='';
+  $('#newBookM').hidden=false;setTimeout(()=>$('#nbTitle').focus(),30);
+};
+const closeNewBook=()=>{$('#newBookM').hidden=true};
+$('#newBookClose').onclick=closeNewBook;$('#nbCancel').onclick=closeNewBook;
+$('#newBookM').onclick=e=>{if(e.target===$('#newBookM'))closeNewBook()};
+$('#nbSave').onclick=async()=>{
+  const title=$('#nbTitle').value.trim();
+  if(!title){toast('Masukkan judul buku terlebih dahulu.');$('#nbTitle').focus();return}
+  const bk={
+    id:'b-'+rid(),title,
+    author:$('#nbAuthor').value.trim(),
+    subtitle:$('#nbSub').value.trim(),
+    cover:'',status:'Buku Saya',custom:true
+  };
+  S.customBooks.push(bk);S.books.push(bk);
+  await persist('meta','customBooks',S.customBooks);
+  closeNewBook();selectBook(bk.id);
+  toast('Buku “'+title+'” dibuat! Unggah bab PDF di sini.');
+};
+$('#nbTitle').addEventListener('keydown',e=>{if(e.key==='Enter')$('#nbSave').click()});
+
 function histHTML(chId){
   const days=[];const d=new Date();d.setDate(d.getDate()-13);const nm=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
   for(let i=0;i<14;i++){
@@ -1536,7 +1620,32 @@ function pageEl(p){
   }
   return e;
 }
-function endEl(p){const d=document.createElement('div');d.className=p<1?'endp void':'endp';d.textContent=p>R.n?'Akhir bab':'';return d}
+function endEl(p){
+  const d=document.createElement('div');
+  d.className=p<1?'endp void':'endp';
+  if(p>R.n&&R.ch){
+    const list=chaptersForBook(R.ch.bookId);
+    const idx=list.findIndex(x=>x.id===R.ch.id);
+    const nxt=idx>=0&&idx<list.length-1?list[idx+1]:null;
+    if(nxt){
+      d.innerHTML=`<div class="endp-card">
+        <small>Akhir Bab ${idx+1}</small>
+        <h4>${esc(nxt.title)}</h4>
+        <p>Siap melanjutkan ke bab berikutnya (${nxt.pages} halaman)?</p>
+        <button class="btn" data-next-ch="${esc(nxt.id)}">Lanjut ke Bab Berikutnya →</button>
+        <button class="ghost" data-back-lib="1">Daftar Bab</button>
+      </div>`;
+    }else{
+      d.innerHTML=`<div class="endp-card">
+        <small>Selesai</small>
+        <h4>Akhir Buku</h4>
+        <p>Anda telah mencapai halaman terakhir dari seluruh bab di buku ini.</p>
+        <button class="btn" data-back-lib="1">Kembali ke Rak Buku</button>
+      </div>`;
+    }
+  }
+  return d;
+}
 const slotFor=p=>p>=1&&p<=R.n&&ready()?pageEl(p):endEl(p);
 
 /* ---------- Text Typography Renderer ---------- */
@@ -1581,7 +1690,7 @@ function buildTP(p){
   }
   if(pg.k==='opener'){tp.classList.add('dark');const mx=Math.max(...pg.l.map(x=>x.length));const fz=Math.min(84,Math.round(470/(mx*.42)));h='<div class="op'+(pg.l.length<4?' few':'')+'" style="font-size:'+fz+'px">'+pg.l.map(x=>'<div>'+safe(x)+'</div>').join('')+'</div>'}
   else if(pg.k==='epigraph'){tp.classList.add('dark');h='<div class="ep"><div class="q">“</div><div>'+safe(pg.h)+'</div><div class="by">'+safe(pg.by)+'</div><div class="q q2">”</div></div>'}
-  else if(pg.k==='toc'){tp.classList.add('toc');h='<div class="in">'+(pg.t?'<h3>'+safe(pg.t)+'</h3>':'<div style="height:2.2em"></div>')+pg.i.map(x=>'<div class="ti l'+(+x[2]===1?1:2)+'"><b>'+safe(x[0])+'</b><span>'+safe(x[1])+'</span></div>').join('')+'</div>'}
+  else if(pg.k==='toc'){tp.classList.add('toc');h='<div class="in">'+(pg.t?'<h3>'+safe(pg.t)+'</h3>':'<div style="height:2.2em"></div>')+pg.i.map(x=>'<div class="ti l'+(+x[2]===1?1:2)+'" data-toc-p="'+esc(x[0])+'" data-toc-t="'+esc(x[1])+'" title="Klik untuk membuka bab"><b>'+safe(x[0])+'</b><span>'+safe(x[1])+'</span></div>').join('')+'</div>'}
   else{
     if(pg.c)tp.classList.add('mid');
     h='<div class="in">'+pg.b.map(b=>{
@@ -1618,7 +1727,9 @@ function buildTP(p){
   const inn=tp.querySelector('.in');
   if(inn){
     const m=$('#measure');m.append(tp);tp.style.transform='none';tp.style.height=Math.round(560/R.ar)+'px';
-    let fs=1;while(tp.scrollHeight>tp.clientHeight+1&&fs>.8){fs-=.025;inn.style.setProperty('--fs',fs.toFixed(3))}
+    let fs=S.fontScale||1;
+    inn.style.setProperty('--fs',fs.toFixed(3));
+    while(tp.scrollHeight>tp.clientHeight+1&&fs>.68){fs-=.02;inn.style.setProperty('--fs',fs.toFixed(3))}
     tp.remove();
   }
   return tp;
@@ -1857,6 +1968,7 @@ $('#expJsonBtn').onclick=async()=>{
     for(const [k,v] of blobs)if(!(v instanceof Blob))textBlobs[k]=v;
     const payload={
       version:2,exportedAt:Date.now(),book:S.book,goalMin:S.goalMin,
+      customBooks:S.customBooks,
       chapters:S.chapters,progress:S.prog,days:S.days,sessions:S.sessions,
       pages:Object.fromEntries(pages),textBlobs
     };
@@ -1873,6 +1985,10 @@ $('#impJsonFile').onchange=async e=>{
     if(!data||!Array.isArray(data.chapters))throw 0;
     if(data.book){S.book=data.book;$('#bookTitle').value=S.book;await persist('meta','book',S.book)}
     if(data.goalMin){S.goalMin=data.goalMin;await persist('meta','goalMin',S.goalMin)}
+    if(Array.isArray(data.customBooks)){
+      for(const cb of data.customBooks){if(!S.customBooks.some(x=>x.id===cb.id)){S.customBooks.push(cb);if(!S.books.some(b=>b.id===cb.id))S.books.push(cb)}}
+      await persist('meta','customBooks',S.customBooks);
+    }
     for(const c of data.chapters){
       const idx=S.chapters.findIndex(x=>x.id===c.id);
       if(idx>=0)S.chapters[idx]=c;else S.chapters.push(c);
@@ -1965,7 +2081,7 @@ let raf=0;const redraw=p=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;dr
 let D=null,SW=null,sawPen=false,penDown=false;
 book.addEventListener('pointerdown',e=>{
   if(busy||!ready())return;act();
-  if(e.target.closest('.pin'))return;
+  if(e.target.closest('.pin,[data-next-ch],[data-back-lib],.ti[data-toc-t]'))return;
   if(e.pointerType==='pen'){
     penDown=true;
     if(!sawPen){sawPen=true;if(!R.penOnly){R.penOnly=true;LS.set('penOnly',true);renderPalette();toast('Stylus terdeteksi. Stylus untuk menulis, jari untuk membalik halaman.')}}
@@ -2093,7 +2209,17 @@ function removeNote(p,n){const A=annOf(p);A.n=A.n.filter(x=>x.id!==n.id);record(
 $('#noteM').addEventListener('keydown',e=>{if(e.key==='Escape'){$('#noteM').hidden=true;NE=null}if(e.key==='Enter'&&(e.metaKey||e.ctrlKey))$('#noteOk').click()});
 
 /* ---------- Drawer ---------- */
-let tab='ann',q='';
+let tab='ann',q='',searchScope='book';
+const bookTextCache=new Map();
+function getChapterTexts(c){
+  if(R.ch&&c.id===R.ch.id&&R.text.length)return {texts:R.text,pages:R.doc?.pages||[]};
+  if(bookTextCache.has(c.id))return bookTextCache.get(c.id);
+  const doc=(c.content&&window.__JSON?.[c.content])||null;
+  if(!doc||!doc.pages)return null;
+  const entry={texts:doc.pages.map(pageText),pages:doc.pages};
+  bookTextCache.set(c.id,entry);
+  return entry;
+}
 function closeDrawer(){$('#drawer').classList.remove('open');$('#tAnn').classList.remove('on');$('#tHist').classList.remove('on')}
 function openDrawer(t){tab=t;$('#drawer').classList.add('open');renderDrawer()}
 $('#tAnn').onclick=()=>$('#drawer').classList.contains('open')&&tab==='ann'?closeDrawer():openDrawer('ann');
@@ -2106,7 +2232,7 @@ function renderDrawer(){
   $$('.tabs [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
   $('#tAnn').classList.toggle('on',tab==='ann'||tab==='bm');
   $('#tHist').classList.toggle('on',tab==='hist');
-  $('#dTitle').textContent=tab==='ann'?'Anotasi':tab==='bm'?'Penanda Halaman':'Riwayat Bab';
+  $('#dTitle').textContent=tab==='ann'?'Anotasi & Cari':tab==='bm'?'Penanda Halaman':'Riwayat Bab';
   const body=$('#dBody');
   if(tab==='hist'){body.innerHTML=histHTML(R.ch.id);return}
   if(tab==='bm'){
@@ -2116,9 +2242,16 @@ function renderDrawer(){
     return;
   }
   if(document.activeElement?.id==='aq'){renderAnnList();return}
+  const scopeHtml=R.doc?`<div class="sscope" id="sscope"><button data-sc="book" class="${searchScope==='book'?'on':''}">Seluruh buku</button><button data-sc="ch" class="${searchScope==='ch'?'on':''}">Bab ini saja</button></div>`:'';
   body.innerHTML=`<div class="dtools"><button class="ghost" id="copyNotes">Salin catatan</button><button class="ghost" id="dlMdNotes">Unduh .md</button></div>
-    <input class="search" id="aq" placeholder="${R.doc?'Cari di teks bab & catatan…':'Cari di catatan…'}" aria-label="Cari"><div id="alist"></div>`;
+    <input class="search" id="aq" placeholder="${R.doc?'Cari di seluruh buku & catatan…':'Cari di catatan…'}" aria-label="Cari">${scopeHtml}<div id="alist"></div>`;
   $('#aq').value=q;$('#aq').oninput=e=>{q=e.target.value;renderAnnList()};
+  $('#sscope')?.addEventListener('click',e=>{
+    const b=e.target.closest('[data-sc]');if(!b)return;
+    searchScope=b.dataset.sc;
+    $$('#sscope button').forEach(x=>x.classList.toggle('on',x===b));
+    renderAnnList();
+  });
   $('#copyNotes').onclick=copyNotes;
   $('#dlMdNotes').onclick=downloadNotesMd;
   renderAnnList();
@@ -2138,13 +2271,23 @@ function renderAnnList(){
   let tx='';
   if(R.doc&&qq.length>=2){
     const hits=[];
-    R.text.forEach((t,i)=>{
-      const lo=t.toLowerCase();let k=lo.indexOf(qq),n=0;
-      while(k>=0&&n<3){hits.push([i+1,t,k]);n++;k=lo.indexOf(qq,k+qq.length)}
-    });
-    tx=`<div class="arow"><div style="font-weight:700;padding:0 4px">Di teks bab (${hits.length}${hits.length>=60?'+':''})</div>${hits.slice(0,60).map(([p,t,k])=>{
-      const a=Math.max(0,k-48),s0=t.slice(a,k),m=t.slice(k,k+qq.length),s1=t.slice(k+qq.length,k+qq.length+68);
-      return `<button class="sres" data-pg="${p}"><b>Halaman ${p}${R.doc.pages[p-1].f?' · hal. '+esc(R.doc.pages[p-1].f):''}</b>${a?'…':''}${esc(s0)}<mark>${esc(m)}</mark>${esc(s1)}…</button>`;
+    const targetChs=searchScope==='book'?chaptersForBook(R.ch.bookId):[R.ch];
+    for(const c of targetChs){
+      const data=getChapterTexts(c);if(!data)continue;
+      data.texts.forEach((t,i)=>{
+        const lo=t.toLowerCase();let k=lo.indexOf(qq),n=0;
+        while(k>=0&&n<2&&hits.length<80){
+          hits.push({chId:c.id,chTitle:c.title,p:i+1,f:data.pages[i]?.f||'',t,k});
+          n++;k=lo.indexOf(qq,k+qq.length);
+        }
+      });
+      if(hits.length>=80)break;
+    }
+    const lbl=searchScope==='book'?'Di seluruh buku':'Di teks bab';
+    tx=`<div class="arow"><div style="font-weight:700;padding:0 4px">${lbl} (${hits.length}${hits.length>=80?'+':''})</div>${hits.map(h=>{
+      const a=Math.max(0,h.k-44),s0=h.t.slice(a,h.k),m=h.t.slice(h.k,h.k+qq.length),s1=h.t.slice(h.k+qq.length,h.k+qq.length+64);
+      const chPref=searchScope==='book'?esc(h.chTitle.slice(0,28))+(h.chTitle.length>28?'…':'')+' · ':'';
+      return `<button class="sres" data-go-ch="${esc(h.chId)}" data-pg="${h.p}"><b>${chPref}Hal ${h.p}${h.f&&String(h.f)!==String(h.p)?' (hal. '+esc(h.f)+')':''}</b>${a?'…':''}${esc(s0)}<mark>${esc(m)}</mark>${esc(s1)}…</button>`;
     }).join('')||'<p class="mut">Tidak ditemukan di teks.</p>'}</div>`;
   }
   const el=$('#alist');if(!el)return;
@@ -2154,9 +2297,50 @@ function renderAnnList(){
 }
 $('#dBody').addEventListener('click',e=>{
   const b=e.target.closest('[data-pg]');if(!b)return;
-  const p=+b.dataset.pg;go(p);
+  const p=+b.dataset.pg,chId=b.dataset.goCh;
+  if(chId&&R.ch&&chId!==R.ch.id){
+    openCh(chId,p);
+    if(innerWidth<760)closeDrawer();
+    return;
+  }
+  go(p);
   if(b.dataset.nid){const n=annOf(p).n.find(n=>n.id===b.dataset.nid);if(n)setTimeout(()=>openNote(p,n),busy?760:50)}
   if(innerWidth<760)closeDrawer();
+});
+
+/* ---------- Interactive Endpage & Clickable TOC ---------- */
+stage.addEventListener('click',e=>{
+  const nxt=e.target.closest('[data-next-ch]');
+  if(nxt){e.stopPropagation();openCh(nxt.dataset.nextCh,1);return}
+  const bl=e.target.closest('[data-back-lib]');
+  if(bl){e.stopPropagation();closeReader();return}
+  if(R.tool==='read'){
+    const ti=e.target.closest('.ti[data-toc-t]');
+    if(ti&&R.ch){
+      e.stopPropagation();
+      const titleQ=(ti.dataset.tocT||'').toLowerCase().trim();
+      const pageQ=(ti.dataset.tocP||'').trim();
+      const list=chaptersForBook(R.ch.bookId);
+      // 1. Try matching chapter by printed page number in JSON or title
+      let target=list.find(c=>titleQ&&c.title.toLowerCase().includes(titleQ.slice(0,18)))
+        ||list.find(c=>titleQ&&titleQ.includes(c.title.toLowerCase().slice(0,18)));
+      if(!target&&pageQ){
+        for(const c of list){
+          const doc=c.content&&window.__JSON?.[c.content];
+          const idx=doc?.pages?.findIndex(pg=>String(pg.f)===pageQ);
+          if(idx>=0){openCh(c.id,idx+1);return}
+        }
+      }
+      if(target){
+        if(target.id===R.ch.id){
+          const idx=R.doc?.pages?.findIndex(pg=>String(pg.f)===pageQ);
+          go(idx>=0?idx+1:1);
+        }else openCh(target.id,1);
+      }else{
+        toast('Bagian tersebut belum tersedia di bab buku ini.');
+      }
+    }
+  }
 });
 function gatherNotes(){
   return [...R.ann.entries()].sort((a,b)=>a[0]-b[0]).flatMap(([p,a])=>a.n.map(n=>({p,text:n.text})));
@@ -2224,6 +2408,7 @@ addEventListener('keydown',e=>{
   if(e.key==='?'){e.preventDefault();openHelp();return}
   if(e.key==='Escape'){
     if(!$('#helpM').hidden){$('#helpM').hidden=true;return}
+    if(!$('#newBookM').hidden){$('#newBookM').hidden=true;return}
     if(!$('#gridM').hidden){$('#gridM').hidden=true;return}
     if(!$('#backupM').hidden){$('#backupM').hidden=true;return}
     if(!$('#dispPop').hidden){$('#dispPop').hidden=true;$('#dispBtn').classList.remove('on');return}

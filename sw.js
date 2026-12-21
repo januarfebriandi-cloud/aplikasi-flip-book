@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rak-baca-v2.5.0';
+const CACHE_NAME = 'rak-baca-v2.6.0';
 const PRECACHE_URLS = [
   '/',
   '/index.html',
@@ -57,13 +57,13 @@ self.addEventListener('fetch', event => {
           caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
         }
         return res;
-      }).catch(() => caches.match(event.request).then(c => c || caches.match('/index.html')))
+      }).catch(() => caches.match(event.request, { ignoreSearch: true }).then(c => c || caches.match('/index.html')))
     );
     return;
   }
 
   event.respondWith(
-    caches.match(event.request).then(cached => {
+    caches.match(event.request, { ignoreSearch: true }).then(cached => {
       const fetchPromise = fetch(event.request).then(res => {
         if (res && res.status === 200 && res.type === 'basic') {
           const clone = res.clone();
