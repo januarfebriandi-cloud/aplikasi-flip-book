@@ -1,7 +1,7 @@
 {
-  "name": "Rak Baca — Quranic Law of Attraction",
-  "short_name": "Quranic LoA",
-  "description": "Rak Baca — Quranic Law of Attraction: E-Book & pembaca PDF bergaya flip book 3D premium dengan pena/stylus, stabilo, catatan tempel, penanda halaman, dan riwayat baca offline.",
+  "name": "Rak Baca — Perpustakaan Flip Book Premium",
+  "short_name": "Rak Baca",
+  "description": "Perpustakaan Flip Book 3D premium (Quranic Law of Attraction & Sebelum Cahaya) dengan pena/stylus, stabilo, catatan tempel, penanda halaman, dan riwayat baca offline.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
