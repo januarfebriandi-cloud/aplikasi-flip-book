@@ -871,8 +871,7 @@ kbd{background:var(--desk);border:1px solid var(--line);border-bottom-width:2px;
 <div id="toast" role="status"></div>
 <div id="measure" aria-hidden="true"></div>
 
-<script src="pdf.min.js"></script>
-<script src="book-data.js?v=7"></script>
+<script src="catalog.js?v=1"></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -887,7 +886,45 @@ const LS={
   get(k,d){try{const v=localStorage.getItem('rakbaca.'+k);return v!==null?JSON.parse(v):d}catch{return d}},
   set(k,v){try{localStorage.setItem('rakbaca.'+k,JSON.stringify(v))}catch{}}
 };
-if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='pdf.worker.min.js';
+let pdfJsP=null;
+function ensurePdfJs(){
+  if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);
+  if(!pdfJsP){
+    pdfJsP=new Promise((res,rej)=>{
+      const s=document.createElement('script');s.src='pdf.min.js';
+      s.onload=()=>{if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc='pdf.worker.min.js';res(window.pdfjsLib)}else rej(new Error('PDF.js gagal dimuat'))};
+      s.onerror=()=>rej(new Error('Gagal mengunduh PDF.js'));
+      document.head.append(s);
+    });
+  }
+  return pdfJsP;
+}
+const coverSrcOf=(bkOrCh)=>{
+  if(!bkOrCh)return '';
+  const k=typeof bkOrCh==='string'?bkOrCh:(bkOrCh.cover||'');
+  if(typeof bkOrCh==='object'&&bkOrCh.coverUrl)return bkOrCh.coverUrl;
+  if(k&&window.__COVERS?.[k])return window.__COVERS[k];
+  if(k&&window.__BLOB?.[k])return window.__BLOB[k];
+  return (typeof bkOrCh==='object'&&bkOrCh.thumb)||'';
+};
+const loadedBookData=new Set();
+const bookLoadPromises=new Map();
+async function ensureBookData(bookId){
+  if(!bookId||loadedBookData.has(bookId))return;
+  const bk=S.books.find(b=>b.id===bookId);
+  if(!bk?.dataUrl){loadedBookData.add(bookId);return}
+  if(!bookLoadPromises.has(bookId)){
+    bookLoadPromises.set(bookId,(async()=>{
+      const res=await fetch(bk.dataUrl);
+      if(!res.ok)throw new Error('Gagal memuat data buku ('+res.status+')');
+      const data=await res.json();
+      window.__JSON=window.__JSON||{};
+      Object.assign(window.__JSON,data);
+      loadedBookData.add(bookId);
+    })().finally(()=>bookLoadPromises.delete(bookId)));
+  }
+  return bookLoadPromises.get(bookId);
+}
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});
   let swRel=false;
@@ -1099,7 +1136,7 @@ function chaptersForBook(bookId){
 async function init(){
   applyTheme();applyPaper();updateSoundUI();updateFontUI();
   const bks=bundledBooks();
-  S.books=bks.map(b=>({id:b.id,title:b.title,author:b.author||'',subtitle:b.subtitle||'',cover:b.cover||'',status:b.status||''}));
+  S.books=bks.map(b=>({id:b.id,title:b.title,author:b.author||'',subtitle:b.subtitle||'',cover:b.cover||'',coverUrl:b.coverUrl||'',dataUrl:b.dataUrl||'',status:b.status||''}));
   try{
     idb=await openIDB();
     const [meta,chs,progs,days,sess]=await Promise.all([
@@ -1131,31 +1168,28 @@ async function init(){
       }
       for(const bk of bks){
         for(const bc of (bk.chapters||[])){
-          const coverData=(bc.cover&&window.__BLOB&&window.__BLOB[bc.cover])||undefined;
+          const coverData=bc.coverUrl||(bc.cover&&window.__COVERS?.[bc.cover])||(bc.cover&&window.__BLOB?.[bc.cover])||undefined;
           const existing=S.chapters.find(c=>c.id===bc.id);
-          const docData=window.__JSON&&bc.content?window.__JSON[bc.content]:null;
           if(!existing){
             const ch={
               id:bc.id,bookId:bk.id,title:bc.title,order:bc.order??S.chapters.length,
-              pages:bc.pages||(docData?.pages?.length||0),ar:bc.ar||0.6556,
+              pages:bc.pages||0,ar:bc.ar||0.6556,
               kind:bc.kind||'text',content:bc.content,cover:bc.cover,
               thumb:coverData,bookmarks:[]
             };
-            if(docData)await dbPut('blobs',ch.id,docData);
             await dbPut('chapters',ch.id,ch);
             S.chapters.push(ch);
           }else{
             let changed=false;
             if(existing.bookId!==bk.id){existing.bookId=bk.id;changed=true}
-            const newPages=bc.pages||(docData?.pages?.length||existing.pages);
-            if(newPages&&existing.pages!==newPages){existing.pages=newPages;changed=true}
+            if(bc.pages&&existing.pages!==bc.pages){existing.pages=bc.pages;changed=true}
             if(bc.title&&existing.title!==bc.title){existing.title=bc.title;changed=true}
             if(bc.order!==undefined&&existing.order!==bc.order){existing.order=bc.order;changed=true}
-            if(coverData&&!existing.thumb){existing.thumb=coverData;changed=true}
+            // Replace legacy heavy base64 thumb with lightweight WebP URL
+            if(coverData&&existing.thumb!==coverData){existing.thumb=coverData;changed=true}
             if(bc.cover&&!existing.cover){existing.cover=bc.cover;changed=true}
             if(bc.content&&!existing.content){existing.content=bc.content;changed=true}
             if(changed)await dbPut('chapters',existing.id,existing);
-            if(docData)await dbPut('blobs',existing.id,docData);
           }
         }
       }
@@ -1173,7 +1207,7 @@ async function init(){
           S.chapters.push({
             id:bc.id,bookId:bk.id,title:bc.title,order:bc.order??i,pages:bc.pages||0,ar:bc.ar||0.6556,
             kind:bc.kind||'text',content:bc.content,cover:bc.cover,
-            thumb:(bc.cover&&window.__BLOB?.[bc.cover])||undefined,bookmarks:[]
+            thumb:coverSrcOf(bc)||undefined,bookmarks:[]
           });
         }
       }
@@ -1230,7 +1264,7 @@ function renderLib(){
     $('#heroAuthor').textContent=activeBk.author||'';
     $('#heroSub').textContent=activeBk.subtitle||'Pilih bab di bawah untuk mulai membaca dalam tampilan Flip Book 3D, atau unggah PDF tambahan.';
     $('#chaptersHeading').textContent='Daftar Bab · '+activeBk.title;
-    const covSrc=activeBk.cover&&window.__BLOB?.[activeBk.cover];
+    const covSrc=coverSrcOf(activeBk);
     if(covSrc){
       $('#heroCoverImg').src=covSrc;
       $('#heroCover').hidden=false;$('#artSvg').hidden=true;
@@ -1276,10 +1310,10 @@ function renderLib(){
       const bSeen=bcs.reduce((a,c)=>a+chStats(c).seen,0);
       const bPct=bPages?Math.min(100,Math.round(bSeen/bPages*100)):0;
       const bLast=bcs.map(c=>({c,o:S.prog[c.id]?.opened||0})).sort((a,b)=>b.o-a.o)[0];
-      const covSrc=bk.cover&&window.__BLOB?.[bk.cover];
+      const covSrc=coverSrcOf(bk);
       const isPart=/parsial|menyusul/i.test(bk.status||'');
       return `<article class="bcard" data-bk="${esc(bk.id)}">
-        <div class="bcard-cov">${covSrc?`<img src="${covSrc}" alt="${esc(bk.title)}">`:`<span style="font:650 28px Literata,serif">${bi+1}</span>`}</div>
+        <div class="bcard-cov">${covSrc?`<img src="${covSrc}" alt="${esc(bk.title)}" loading="lazy" decoding="async">`:`<span style="font:650 28px Literata,serif">${bi+1}</span>`}</div>
         <div class="bcard-body">
           <div>
             <div class="bcard-top">
@@ -1321,7 +1355,7 @@ function renderLib(){
       }else{
         box.innerHTML=list.map(c=>{
           const idx=cs.indexOf(c),st=chStats(c),bms=(c.bookmarks||[]).length;
-          const cover=c.thumb?`<img src="${c.thumb}" alt=""><span class="num-badge">${idx+1}</span>`:`${idx+1}`;
+          const cover=c.thumb?`<img src="${c.thumb}" alt="" loading="lazy" decoding="async"><span class="num-badge">${idx+1}</span>`:`${idx+1}`;
           return `<article class="ch" data-id="${esc(c.id)}">
             <div class="no">${cover}</div>
             <div>
@@ -1484,7 +1518,7 @@ async function makeThumb(pdf){
 
 async function addFiles(files){
   if(!S.ready){toast('Tunggu sebentar, rak sedang dimuat.');return}
-  if(!window.pdfjsLib){toast('Pembaca PDF gagal dimuat. Muat ulang halaman.');return}
+  try{await ensurePdfJs()}catch{toast('Pembaca PDF gagal dimuat. Periksa koneksi internet.');return}
   for(const f of files){
     if(!(f.type==='application/pdf'||/\.pdf$/i.test(f.name))){toast(f.name+' bukan file PDF, dilewati.');continue}
     if(f.size>64*1024*1024){toast(f.name+' melebihi 64 MB. Pecah menjadi file lebih kecil.');continue}
@@ -1535,7 +1569,16 @@ async function openCh(id,page){
   try{
     if(c.kind==='text'){
       let doc=pdfCache.get(id);
-      if(!doc){doc=await dbGet('blobs',id);if(!doc&&c.content&&window.__JSON?.[c.content])doc=window.__JSON[c.content];if(!doc&&id==='demo_rakbaca')doc=makeDemoDoc();if(!doc)throw{message:'Isi bab tidak ditemukan'};pdfCache.set(id,doc)}
+      if(!doc){
+        if(c.content&&!window.__JSON?.[c.content]&&c.bookId){
+          $('#pgInd').textContent='Memuat buku…';
+          await ensureBookData(c.bookId);
+        }
+        doc=(c.content&&window.__JSON?.[c.content])||await dbGet('blobs',id);
+        if(!doc&&id==='demo_rakbaca')doc=makeDemoDoc();
+        if(!doc)throw{message:'Isi bab tidak ditemukan'};
+        pdfCache.set(id,doc);
+      }
       await fontsReady();
       if(R.ch!==c)return;
       R.doc=doc;R.n=doc.pages.length;R.text=doc.pages.map(pageText);
@@ -1543,6 +1586,7 @@ async function openCh(id,page){
       let pdf=pdfCache.get(id);
       if(!pdf){
         $('#pgInd').textContent='Memuat PDF…';
+        await ensurePdfJs();
         const blob=await dbGet('blobs',id);
         if(!blob)throw{message:'File PDF tidak ditemukan di perangkat ini. Unggah ulang bab ini.'};
         const buf=await blob.arrayBuffer();
@@ -1674,7 +1718,7 @@ function buildTP(p){
   const pg=R.doc.pages[p-1];const tp=document.createElement('div');tp.className='tp';let h='';
   if(pg.k==='cover'){
     tp.classList.add('cov');
-    const coverSrc=(R.ch?.cover&&window.__BLOB?.[R.ch.cover])||R.ch?.thumb;
+    const coverSrc=coverSrcOf(R.ch);
     if(coverSrc){
       const img=document.createElement('img');
       img.alt='Sampul';img.src=coverSrc;

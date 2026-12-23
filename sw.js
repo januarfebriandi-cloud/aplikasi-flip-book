@@ -1,24 +1,16 @@
-const CACHE_NAME = 'rak-baca-v2.8.0';
+const CACHE_NAME = 'rak-baca-v3.0.0';
 const PRECACHE_URLS = [
   '/',
   '/index.html',
-  '/book-data.js',
+  '/catalog.js',
   '/manifest.json',
-  '/pdf.min.js',
-  '/pdf.worker.min.js',
   '/favicon.ico',
   '/icon-192.png',
-  '/icon-512.png',
   '/apple-touch-icon.png',
-  '/fonts/bk-arab.woff2',
-  '/fonts/eb-garamond-latin-400-italic.woff2',
-  '/fonts/eb-garamond-latin-400-normal.woff2',
-  '/fonts/great-vibes-latin-400-normal.woff2',
-  '/fonts/open-sans-latin-400-italic.woff2',
-  '/fonts/open-sans-latin-400-normal.woff2',
-  '/fonts/open-sans-latin-600-normal.woff2',
-  '/fonts/open-sans-latin-700-italic.woff2',
-  '/fonts/open-sans-latin-700-normal.woff2'
+  '/covers/c1.webp',
+  '/covers/c2.webp',
+  '/covers/c3.webp',
+  '/covers/c4.webp'
 ];
 
 self.addEventListener('install', event => {
@@ -45,11 +37,12 @@ self.addEventListener('fetch', event => {
   const isDocOrData = event.request.mode === 'navigate'
     || url.pathname === '/'
     || url.pathname.endsWith('.html')
-    || url.pathname.endsWith('book-data.js')
-    || url.pathname.endsWith('manifest.json');
+    || url.pathname.endsWith('catalog.js')
+    || url.pathname.endsWith('manifest.json')
+    || url.pathname.startsWith('/books/');
 
   if (isDocOrData) {
-    // Network-first so app & book updates appear immediately, fallback to cache offline
+    // Network-first so updates arrive immediately, with full offline fallback
     event.respondWith(
       fetch(event.request).then(res => {
         if (res && res.status === 200 && res.type === 'basic') {
@@ -62,6 +55,7 @@ self.addEventListener('fetch', event => {
     return;
   }
 
+  // Cache-first for static assets (covers, fonts, pdf.js) — cached lazily on first use
   event.respondWith(
     caches.match(event.request, { ignoreSearch: true }).then(cached => {
       const fetchPromise = fetch(event.request).then(res => {
